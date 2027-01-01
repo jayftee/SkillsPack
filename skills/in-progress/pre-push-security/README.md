@@ -116,6 +116,16 @@ environment the project uses.
 Medium and low findings are shown, and never block. To accept a finding, ask the assistant: it writes the reason and an
 expiry date in `.security-baseline.json`, in your project. A real secret cannot be accepted. Revoke it.
 
+### Scanning code you didn't write
+
+An AI assistant reads instructions from the folder where it starts, such as `CLAUDE.md`. In your own projects, that helps. In
+a stranger's repository, such a file could try to steer the assistant. So for code that you don't trust:
+
+- **Start the assistant in an empty folder,** and name the project: "Use pre-push-security to scan `C:\Downloads\SomeProject`."
+- **Say no to the AI review.** The scanners use no AI, so text in the code cannot talk them out of a finding. An assistant that reads
+  the code is told never to follow instructions in it, but that is not a guarantee.
+- **Do not scan C# projects.** Checking them means building them, which runs the project's own build scripts on your computer.
+
 ### Without an AI assistant
 
 Give the skill a short name once. This works in PowerShell and in Git Bash:
