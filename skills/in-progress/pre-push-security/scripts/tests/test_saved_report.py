@@ -112,22 +112,27 @@ def test_comment_cannot_accept_a_secret(use: Callable[..., None], repository: Gi
 
 
 @pytest.mark.usefixtures("use")
-def test_reports_are_kept_and_never_overwritten(private_folder: Path, repository: GitRepository) -> None:
+def test_new_scan_replaces_the_report_and_the_same_one_does_not(
+    private_folder: Path, repository: GitRepository
+) -> None:
     assert cli.main(["scan"]) == 0
     assert cli.main(["save-report"]) == 0
-    (first,) = saved(repository)
-    first.write_text("filled in", encoding="utf-8")
+    (file,) = saved(repository)
+    assert file.name == "pre-push-security.md"
+    filled_in = file.read_text(encoding="utf-8").replace(TO_WRITE, "Explained")
+    file.write_text(filled_in, encoding="utf-8")
     assert cli.main(["save-report"]) == 0
-    assert saved(repository) == [first]
+    assert file.read_text(encoding="utf-8") == filled_in
 
     (source,) = (private_folder / "reports").glob("*.json")
     content = json.loads(source.read_text(encoding="utf-8"))
     source.write_text(json.dumps(content | {"finished": "2030-01-02T03:04:05+00:00"}), encoding="utf-8")
     assert cli.main(["save-report"]) == 0
-    assert cli.main(["scan"]) == 0
 
-    assert len(saved(repository)) == 2
-    assert first.read_text(encoding="utf-8") == "filled in"
+    assert saved(repository) == [file]
+    text = file.read_text(encoding="utf-8")
+    assert "- **Scanned:** 2030-01-0" in text
+    assert "Explained" not in text
 
 
 def test_scanned_code_cannot_format_the_report(use: Callable[..., None], repository: GitRepository) -> None:

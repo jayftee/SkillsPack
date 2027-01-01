@@ -105,7 +105,7 @@ If you think that a finding is a false alarm, say why, and let the user decide. 
 is missing and how to get it.
 
 **Always write the report, also when everything passed.** Do not ask first. Run `save-report` in the folder that the user has open. It writes
-the facts of the last scan to a new Markdown file in `artifacts/security` there, and prints its path. A list of weaknesses should not
+the facts of the last scan to `artifacts/security/pre-push-security.md` there, and prints its path. It replaces the report of an earlier scan. A list of weaknesses should not
 be committed, so if Git does not ignore `artifacts` yet, the command adds it to the `.gitignore` of that folder:
 
 - **If it prints "Changed",** tell the user that their `.gitignore` has a new line, to commit with their next change.
@@ -153,7 +153,8 @@ Done when: each finding that blocks is fixed, accepted by the user, or left by t
 
 Run `scan` again after any change, and run the project's own tests if it has some. Report the new result as in step 4.
 
-Keep one report for all of this: do not run `save-report` again, unless the new scan found something that is not in it. Under **Result**, add
+Keep one report for all of this: do not run `save-report` again, unless the new scan found something that is not in it. That replaces the file, so
+write the explanations again. Under **Result**, add
 a line **Scanned again** with the date, the time and the new result. Then update each **Status** in that same file: `fixed` with one sentence on what was changed, `accepted` with the
 reason, or `open`. If only some places of a group are done, name those that are still open. Write `fixed` only if the new scan no longer finds it.
 

@@ -642,7 +642,7 @@ returns findings, problems (the scan is incomplete), gaps (it can still pass) an
 ### Saved reports
 
 The report of a scan is JSON, and the next scan replaces it. `run.sh save-report`, in `app/saved_report.py`, turns it into a Markdown
-file to read and keep: `artifacts\security\<date and time>.md`, in the folder that the user has open. The owner also uses the skill to
+file to read and keep: `artifacts\security\pre-push-security.md`, in the folder that the user has open. The owner also uses the skill to
 learn, and explanations that exist only in a conversation are lost.
 
 - **The AI writes one after every scan that the user asks for, also when it passes.** It lists what was checked, because "passed" means
@@ -657,7 +657,8 @@ learn, and explanations that exist only in a conversation are lost.
   of a package in all projects. What does not block is grouped over all files.
 - **Each section starts with plain words,** from `app/plain_words.py`, and the texts of the tools come after. Rules that are not in
   that file are explained by the AI if they block.
-- **A saved report is never overwritten.** The AI updates the status of each finding after the next scan.
+- **There is one report, named after the skill, and it holds the date of the scan.** A new scan replaces it. Saving the same scan again
+  does not, because the explanations may be filled in. After a fix, the AI updates the status of each finding in it.
 - Text from the scanned code cannot add links, images or titles to it.
 
 ### What blocks a push

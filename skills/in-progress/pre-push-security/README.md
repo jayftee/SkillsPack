@@ -103,7 +103,8 @@ The assistant explains the results, proposes fixes, and changes only what you ap
 passes, it writes a report: what was checked and found, why it matters, what the fix looks like, and what became of it. For Python, it
 asks once which environment the project uses.
 
-Reports are in `artifacts\security`, in the folder that you have open. They list weaknesses, so they should not be committed. If Git does not
+The report is `artifacts\security\pre-push-security.md`, in the folder that you have open. The next scan replaces it, so copy one that
+you want to keep. It lists weaknesses, so it should not be committed. If Git does not
 ignore `artifacts` yet, the skill adds it to the `.gitignore` of that folder. If there is none, for example because it is higher up, the
 skill warns you, and you choose where to add `artifacts/`. Pushes that the hook checks write no report.
 
@@ -146,7 +147,7 @@ Then, in any repository:
 | `git pps setup --repair` | Installs again what is missing, damaged or outdated |
 | `git pps status` | Shows the state of each tool |
 | `git pps scan` | Checks the files on disk. Add `--history` for secrets in every commit, or `--deep` to force dep-scan |
-| `git pps save-report` | Writes the last result to `artifacts\security`, without the explanations of the AI |
+| `git pps save-report` | Writes the last result to `artifacts\security\pre-push-security.md`, without the explanations of the AI |
 | `git pps set-python "C:\path\of\environment"` | Says which Python environment the repository uses |
 | `git pps install-hook`, `git pps remove-hook` | Checks every push from this repository, or stops |
 

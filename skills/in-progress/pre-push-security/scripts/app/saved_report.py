@@ -20,6 +20,7 @@ from app.scope import run_git
 
 TO_WRITE = "_To be written._"
 FOLDER = "artifacts"
+FILE = f"{FOLDER}/security/pre-push-security.md"
 IGNORED = f"{FOLDER}/"
 """The line for .gitignore."""
 LONGEST_MESSAGE = 1000
@@ -46,18 +47,18 @@ RESULTS = {
 def save_report(repository: Path, folder: Path) -> None:
     """Write the latest scan as Markdown in the folder where the user is, and print where.
 
-    A report that is already there is kept: it may be filled in.
+    It replaces the report of an earlier scan. One of the same scan is kept, because it may be filled in.
     """
     source = report_file(repository)
     if not source.exists():
         raise SkillError('there is no result to save yet. Run "scan" first', ExitCode.INCOMPLETE)
     report: dict[str, Any] = json.loads(source.read_text(encoding="utf-8"))
-    finished = datetime.fromisoformat(report["finished"]).astimezone()
-    file = folder / FOLDER / "security" / f"{finished:%Y-%m-%d %H.%M.%S}.md"
-    if file.exists():
+    finished = f"{datetime.fromisoformat(report['finished']).astimezone():%Y-%m-%d %H:%M:%S}"
+    file = folder / FILE
+    if file.exists() and f"- **Scanned:** {finished}," in file.read_text(encoding="utf-8", errors="replace"):
         print(f"This scan was saved before, and the file was not changed: {file}")
         return
-    text = "\n".join(_write(repository, report, f"{finished:%Y-%m-%d %H:%M}"))
+    text = "\n".join(_write(repository, report, finished))
     try:
         # First, so that Git never sees the report.
         message = _keep_out_of_git(folder, file)
