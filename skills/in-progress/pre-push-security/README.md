@@ -99,10 +99,13 @@ Ask in your own words, for example:
 - "Do a security review of my changes." The AI then also looks for what scanners cannot see. It asks before it reads your code.
 - "Check every push from this repository." This adds a Git hook, which blocks a push when it finds something serious.
 
-The assistant explains the results, proposes fixes, and changes only what you approve. It also offers to save a report to keep:
-what was found, why it matters, what the fix looks like, and what became of it. Reports are in
-`%LOCALAPPDATA%\pre-push-security\reports`, not in your project, so that you do not commit them by accident. For Python, it asks once which
-environment the project uses.
+The assistant explains the results, proposes fixes, and changes only what you approve. After every scan, also one that
+passes, it writes a report: what was checked and found, why it matters, what the fix looks like, and what became of it. For Python, it
+asks once which environment the project uses.
+
+Reports are in `artifacts\security`, in the folder that you have open. They list weaknesses, so they should not be committed. If Git does not
+ignore `artifacts` yet, the skill adds it to the `.gitignore` of that folder. If there is none, for example because it is higher up, the
+skill warns you, and you choose where to add `artifacts/`. Pushes that the hook checks write no report.
 
 ### What the result means
 
@@ -143,7 +146,7 @@ Then, in any repository:
 | `git pps setup --repair` | Installs again what is missing, damaged or outdated |
 | `git pps status` | Shows the state of each tool |
 | `git pps scan` | Checks the files on disk. Add `--history` for secrets in every commit, or `--deep` to force dep-scan |
-| `git pps save-report` | Keeps the last result as a Markdown file, without the explanations of the AI |
+| `git pps save-report` | Writes the last result to `artifacts\security`, without the explanations of the AI |
 | `git pps set-python "C:\path\of\environment"` | Says which Python environment the repository uses |
 | `git pps install-hook`, `git pps remove-hook` | Checks every push from this repository, or stops |
 
@@ -209,6 +212,6 @@ nuget.org also receives the names of private ones.
 1. Ask the assistant to remove the hook in each repository that has it, or run `git pps remove-hook` there. A hook that is left
    behind blocks every push, and says how to delete it.
 2. Ask it to uninstall the skill, or run `git pps uninstall --plan`, then `git pps uninstall --apply`. This deletes the private
-   folder, with your `settings.json` and the reports that you saved.
+   folder, with your `settings.json`. Reports in your projects stay.
 3. Delete the link, and the short name: `git config --global --unset alias.pps`. To delete a link, use
    `(Get-Item "<folder>\pre-push-security").Delete()`, which leaves the skill itself alone.

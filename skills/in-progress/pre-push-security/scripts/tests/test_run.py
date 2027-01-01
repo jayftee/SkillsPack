@@ -127,6 +127,23 @@ def test_hook_input_arguments_and_repository_are_passed_on(
 
 
 @pytest.mark.usefixtures("private_python")
+@pytest.mark.parametrize(
+    ("started_in", "prefix", "expected"), [(".", "a b/c/", "a b/c"), (".", "", "."), ("a b/c", None, "a b/c")]
+)
+def test_folder_of_the_user_is_passed_on(
+    skill: Path, make_repository: Callable[[str], GitRepository], started_in: str, prefix: str | None, expected: str
+) -> None:
+    """A Git alias always starts at the top, and gives the folder in GIT_PREFIX."""
+    repository = make_repository("my project")
+    (repository.path / "a b/c").mkdir(parents=True)
+    environment = {} if prefix is None else {"GIT_PREFIX": prefix}
+
+    report = probe(skill, environment=environment, folder=repository.path / started_in)
+
+    assert Path(report["environment"]["PRE_PUSH_SECURITY_FOLDER"]) == (repository.path / expected).resolve()
+
+
+@pytest.mark.usefixtures("private_python")
 @pytest.mark.parametrize(("code", "expected"), [(0, 0), (1, 1), (2, 2), (77, 4)])
 def test_exit_code_of_python_is_kept_or_becomes_4(skill: Path, code: int, expected: int) -> None:
     assert run_bash(skill / "scripts/run.sh", "exit", str(code)).returncode == expected

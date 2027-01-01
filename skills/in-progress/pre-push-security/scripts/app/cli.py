@@ -68,14 +68,15 @@ def scan(settings: Settings, options: argparse.Namespace) -> ExitCode:
     repository = current_repository()
     # If this scan stops early, an older report must not look like its result.
     report_file(repository).unlink(missing_ok=True)
+    history = options.command == "scan" and options.history
     if options.command == "hook":
         push = read_push(repository, options.remote, sys.stdin.buffer.read().decode("utf-8", "replace"))
         print(f"Checking {len(push.commits)} new commits before the push...", flush=True)
         result = Scanner(repository, settings).scan_push(push)
     else:
-        print(f"Checking the files on disk{' and every commit' if options.history else ''}...", flush=True)
-        result = Scanner(repository, settings, deep=options.deep).scan_disk(history=options.history)
-    print_summary(result, write_report(repository, options.command, result))
+        print(f"Checking the files on disk{' and every commit' if history else ''}...", flush=True)
+        result = Scanner(repository, settings, deep=options.deep).scan_disk(history=history)
+    print_summary(result, write_report(repository, options.command, result, history=history))
     return decide(result)
 
 
@@ -91,7 +92,8 @@ def run_command(settings: Settings, options: argparse.Namespace) -> ExitCode:
         case "install-hook" | "remove-hook":
             return change_hook(options.command)
         case "save-report":
-            save_report(current_repository())
+            repository = current_repository()
+            save_report(repository, Path(os.environ.get("PRE_PUSH_SECURITY_FOLDER") or repository))
         case "review-files":
             list_files_to_review(current_repository(), settings, everything=options.all)
         case _:
@@ -116,7 +118,7 @@ def main(arguments: list[str]) -> int:
     disk.add_argument("--deep", action="store_true", help="run dep-scan even if the dependencies did not change")
     commands.add_parser("install-hook", help="check every push from this repository", allow_abbrev=False)
     commands.add_parser("remove-hook", help="stop checking every push", allow_abbrev=False)
-    commands.add_parser("save-report", help="keep the last result as a file to read", allow_abbrev=False)
+    commands.add_parser("save-report", help="write the last result to a file in artifacts/security", allow_abbrev=False)
     review = commands.add_parser("review-files", help="list the files that the AI may review", allow_abbrev=False)
     review.add_argument("--all", action="store_true", help="not only those changed since the last push")
     hook = commands.add_parser("hook", help="check a push. Git's pre-push hook runs this", allow_abbrev=False)

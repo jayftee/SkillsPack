@@ -5,7 +5,8 @@ packages and insecure code **before** the code is pushed to GitHub. Each tool ca
 
 ## What it does
 
-- Scans Python and C# code when the developer asks, or before each `git push`. Scanning changes nothing in the project.
+- Scans Python and C# code when the developer asks, or before each `git push`. Scanning changes nothing in the project. The assistant then writes a report in its `artifacts` folder,
+  and adds that folder to `.gitignore` if needed.
 - Installs into one folder, `%LOCALAPPDATA%\pre-push-security`, without administrator rights. It changes no `PATH`, registry key or
   installed program, and adds no service or scheduled task. `uninstall` deletes the folder.
 - Uses fixed versions. Every download is compared with a checksum before use, and setup lists them all before it starts.

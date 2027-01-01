@@ -58,12 +58,13 @@ def report_file(repository: Path) -> Path:
     return private_folder() / "reports" / f"{repository.name}-{digest}.json"
 
 
-def write_report(repository: Path, command: str, scan: Scan) -> Path:
+def write_report(repository: Path, command: str, scan: Scan, *, history: bool = False) -> Path:
     """Write the full report in one step."""
     code = decide(scan)
     content: dict[str, Any] = {
         "repository": str(repository),
         "command": command,
+        "history": history,
         "finished": datetime.now(UTC).isoformat(timespec="seconds"),
         "result": code.name.lower(),
         "exit_code": int(code),

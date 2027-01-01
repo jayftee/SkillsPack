@@ -52,7 +52,8 @@ The details are in [section 9](#9-work-computers). Any change to how rules are d
 2. **Real scanners do the scanning.** The AI explains results, proposes fixes and reviews what scanners cannot
    see. It is never the only check.
 3. **Never claim a check that did not run.** A missing or crashed scanner gives "incomplete", never "passed".
-4. **Ask before installing or changing anything.** Scanning is read-only.
+4. **Ask before installing or changing anything.** Scanning is read-only. Only the report is written
+   without asking, with the line in `.gitignore` that keeps it out of Git (D24).
 5. **Secrets never reach the AI model, a log or a report.** They are redacted where they are found.
 6. **Use our own tools, and leave the computer's alone.** As a precaution, the skill installs its own Python and
    scanners, pinned and verified, and never changes what is already installed. Programs are called by full path, and
@@ -157,7 +158,7 @@ How this follows the SkillsPack conventions:
 ├── bin\                       gitleaks\ and devskim\
 ├── rules\semgrep\             rule definitions only
 ├── cache\                     files that the tools write for themselves, and the last dep-scan results
-└── reports\                   latest redacted report per project, and the reports that the user saved
+└── reports\                   latest redacted report per project, in JSON
 ```
 
 The environment variable `PRE_PUSH_SECURITY_HOME` replaces this location. It exists for the tests.
@@ -641,12 +642,17 @@ returns findings, problems (the scan is incomplete), gaps (it can still pass) an
 ### Saved reports
 
 The report of a scan is JSON, and the next scan replaces it. `run.sh save-report`, in `app/saved_report.py`, turns it into a Markdown
-file to read and keep: `reports\<project>\<date and time>.md`. The owner also uses the skill to learn, and explanations that
-exist only in a conversation are lost.
+file to read and keep: `artifacts\security\<date and time>.md`, in the folder that the user has open. The owner also uses the skill to
+learn, and explanations that exist only in a conversation are lost.
+
+- **The AI writes one after every scan that the user asks for, also when it passes.** It lists what was checked, because "passed" means
+  little without that. A push writes none: no AI explains it, and there would be dozens. After a fix, the same report is updated.
+- **It must not be committed.** The command first asks Git whether `artifacts` is ignored, which counts every `.gitignore` above, in a
+  repository with several projects. If not, it adds `artifacts/` to the `.gitignore` of the open folder. Without one there, or if Git
+  already has files in `artifacts`, it changes nothing and warns: the user knows which file is the right one.
 
 - **The facts come from the scan, and the AI only adds the explanations,** in the places marked "To be written". Otherwise it
   could leave a finding out, or change a severity.
-- **It is outside the project,** so that a list of weaknesses is not committed by accident. `uninstall` deletes it, and says so first.
 - **Findings about the same thing are in one section:** one kind of problem in a file, all possible secrets in a file, or one version
   of a package in all projects. What does not block is grouped over all files.
 - **Each section starts with plain words,** from `app/plain_words.py`, and the texts of the tools come after. Rules that are not in
@@ -788,6 +794,7 @@ and our own small secrets script.
 | D21 | In Python, SQL built from strings blocks if it is run | It is one of the main examples of the skill, and it already blocked in C# | Blocking every string that looks like SQL: Bandit also reports text such as "Select the item from ..." |
 | D22 | Python packages that only developers need do not block. They are shown in a note | In real projects they gave 62 findings on every push, all from an environment that Esri manages and that the owner cannot upgrade freely. Nobody would leave such a hook on | Blocking on everything; accepting each one in the baseline, every time it expires |
 | D23 | A `noqa` comment that names the rule is accepted for every tool | Its author has already looked at the problem. In a real project, such a line was blocked at every push by two other tools | Asking for `nosec` and `nosemgrep` too; accepting a `noqa` without a name |
+| D24 | Every scan that the user asks for writes a report in `artifacts\security`, and adds `artifacts/` to the `.gitignore` of the open folder if needed | The owner's projects have this folder, and a report beside the code is easy to find. Asking each time was one question too many | The private folder, which nobody opens; changing a `.gitignore` higher up, which may belong to other projects |
 
 ---
 

@@ -20,8 +20,8 @@ from tests.helpers import GitRepository, make_secret
 pytestmark = pytest.mark.usefixtures("installed_tools")
 
 
-def saved(private_folder: Path) -> list[Path]:
-    return list((private_folder / "reports").glob("*/*.md"))
+def saved(repository: GitRepository) -> list[Path]:
+    return list(repository.path.glob("artifacts/security/*.md"))
 
 
 def test_every_finding_and_gap_is_in_the_report(
@@ -34,7 +34,7 @@ def test_every_finding_and_gap_is_in_the_report(
 
     assert cli.main(["save-report"]) == 0
 
-    (file,) = saved(private_folder)
+    (file,) = saved(repository)
     assert str(file) in capsys.readouterr().out
     must, _, rest = file.read_text(encoding="utf-8").partition("## Does not block a push (1)")
     assert "## Must be fixed (1)" in must
@@ -47,8 +47,7 @@ def test_every_finding_and_gap_is_in_the_report(
     assert (must + rest).count(TO_WRITE) == 4
 
 
-@pytest.mark.usefixtures("repository")
-def test_findings_about_the_same_thing_are_together(use: Callable[..., None], private_folder: Path) -> None:
+def test_findings_about_the_same_thing_are_together(use: Callable[..., None], repository: GitRepository) -> None:
     def find(tool: str, rule: str, place: tuple[str, int], message: str, severity: Severity = Severity.HIGH) -> Finding:
         file, line = place
         return Finding(tools=(tool,), rule=rule, severity=severity, file=file, line=line, message=message)
@@ -73,7 +72,7 @@ def test_findings_about_the_same_thing_are_together(use: Callable[..., None], pr
 
     assert cli.main(["save-report"]) == 0
 
-    text = saved(private_folder)[0].read_text(encoding="utf-8")
+    text = saved(repository)[0].read_text(encoding="utf-8")
     assert "## Must be fixed (8)" in text
     titles = [line for line in text.splitlines() if line.startswith("### ")]
     assert titles == [
@@ -96,8 +95,7 @@ def test_explanations_belong_to_real_rules() -> None:
     assert not PLAIN_WORDS.keys() & TOPIC_OF.keys()
 
 
-@pytest.mark.usefixtures("repository")
-def test_comment_cannot_accept_a_secret(use: Callable[..., None], private_folder: Path) -> None:
+def test_comment_cannot_accept_a_secret(use: Callable[..., None], repository: GitRepository) -> None:
     def find(tool: str, *, accepted_in_code: bool = False, secret: bool = False) -> Callable[[Context], Result]:
         finding = Finding(
             tools=(tool,), rule="B105", severity=Severity.LOW, file="a", line=1, message="m", secret=secret
@@ -107,22 +105,20 @@ def test_comment_cannot_accept_a_secret(use: Callable[..., None], private_folder
     use(ruff=find("ruff", accepted_in_code=True), bandit=find("bandit"))
     assert cli.main(["scan"]) == 0
     assert cli.main(["save-report"]) == 0
-    assert "## Accepted by a noqa comment in the code\n\n- `a:1`: m" in saved(private_folder)[0].read_text(
-        encoding="utf-8"
-    )
+    assert "## Accepted by a noqa comment in the code\n\n- `a:1`: m" in saved(repository)[0].read_text(encoding="utf-8")
 
     use(ruff=find("ruff", accepted_in_code=True), bandit=find("bandit", secret=True))
     assert cli.main(["scan"]) == 1
 
 
-@pytest.mark.usefixtures("repository", "use")
-def test_reports_are_kept_and_never_overwritten(private_folder: Path) -> None:
+@pytest.mark.usefixtures("use")
+def test_reports_are_kept_and_never_overwritten(private_folder: Path, repository: GitRepository) -> None:
     assert cli.main(["scan"]) == 0
     assert cli.main(["save-report"]) == 0
-    (first,) = saved(private_folder)
+    (first,) = saved(repository)
     first.write_text("filled in", encoding="utf-8")
     assert cli.main(["save-report"]) == 0
-    assert saved(private_folder) == [first]
+    assert saved(repository) == [first]
 
     (source,) = (private_folder / "reports").glob("*.json")
     content = json.loads(source.read_text(encoding="utf-8"))
@@ -130,12 +126,11 @@ def test_reports_are_kept_and_never_overwritten(private_folder: Path) -> None:
     assert cli.main(["save-report"]) == 0
     assert cli.main(["scan"]) == 0
 
-    assert len(saved(private_folder)) == 2
+    assert len(saved(repository)) == 2
     assert first.read_text(encoding="utf-8") == "filled in"
 
 
-@pytest.mark.usefixtures("repository")
-def test_scanned_code_cannot_format_the_report(use: Callable[..., None], private_folder: Path) -> None:
+def test_scanned_code_cannot_format_the_report(use: Callable[..., None], repository: GitRepository) -> None:
     secret = make_secret()
     message = f"![x](https://host.invalid)\n# PASSED <b>\x1b password = '{secret}'"
 
@@ -148,7 +143,7 @@ def test_scanned_code_cannot_format_the_report(use: Callable[..., None], private
 
     assert cli.main(["save-report"]) == 0
 
-    text = saved(private_folder)[0].read_text(encoding="utf-8")
+    text = saved(repository)[0].read_text(encoding="utf-8")
     assert secret not in text
     assert "\x1b" not in text
     assert "![x]" not in text
@@ -157,8 +152,7 @@ def test_scanned_code_cannot_format_the_report(use: Callable[..., None], private
     assert "`a'b.py`" in text
 
 
-@pytest.mark.usefixtures("repository")
-def test_link_to_a_rule_still_works(use: Callable[..., None], private_folder: Path) -> None:
+def test_link_to_a_rule_still_works(use: Callable[..., None], repository: GitRepository) -> None:
     def adapter(_: Context) -> Result:
         advice = "See https://host.invalid/a_b_c.html#d and <b>"
         return Result(
@@ -169,11 +163,93 @@ def test_link_to_a_rule_still_works(use: Callable[..., None], private_folder: Pa
     assert cli.main(["scan"]) == 0
     assert cli.main(["save-report"]) == 0
 
-    text = saved(private_folder)[0].read_text(encoding="utf-8")
+    text = saved(repository)[0].read_text(encoding="utf-8")
     assert "See https://host.invalid/a_b_c.html#d and \\<b\\>\n" in text
 
 
-@pytest.mark.usefixtures("repository", "use")
-def test_needs_a_scan(private_folder: Path) -> None:
+@pytest.mark.usefixtures("use")
+def test_needs_a_scan(repository: GitRepository) -> None:
     assert cli.main(["save-report"]) == 2
-    assert saved(private_folder) == []
+    assert saved(repository) == []
+
+
+def is_ignored(repository: GitRepository) -> bool:
+    return "artifacts" not in repository.git("status", "--porcelain", "--untracked-files=all")
+
+
+@pytest.mark.usefixtures("use")
+def test_clean_scan_says_what_was_checked(private_folder: Path, repository: GitRepository) -> None:
+    block(private_folder, "semgrep")
+    assert cli.main(["scan", "--history"]) == 0
+    assert cli.main(["save-report"]) == 0
+
+    text = saved(repository)[0].read_text(encoding="utf-8")
+    assert "- **Result:** Passed, with gaps" in text
+    assert "the files on disk and every commit" in text
+    checked = text.partition("## What was checked")[2]
+    assert "- **gitleaks**, secrets: ran" in checked
+    assert (
+        "- **semgrep**, Python and C\\# code: blocked" in checked
+        or "- **semgrep**, Python and C# code: blocked" in checked
+    )
+
+
+@pytest.mark.usefixtures("use")
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (b"bin/\n", b"bin/\nartifacts/\n"),
+        (b"bin/\r\nobj/", b"bin/\r\nobj/\r\nartifacts/\r\n"),
+        (b"", b"artifacts/\n"),
+        (b"/artifacts\n", b"/artifacts\n"),
+    ],
+)
+def test_report_is_added_to_gitignore(
+    repository: GitRepository, capsys: pytest.CaptureFixture[str], before: bytes, after: bytes
+) -> None:
+    file = repository.path / ".gitignore"
+    file.write_bytes(before)
+    assert cli.main(["scan"]) == 0
+
+    assert cli.main(["save-report"]) == 0
+    first = capsys.readouterr().out
+    assert cli.main(["scan"]) == 0
+    assert cli.main(["save-report"]) == 0
+
+    assert file.read_bytes() == after
+    assert ("Changed: " in first) == (before != after)
+    assert "Changed: " not in capsys.readouterr().out
+    assert is_ignored(repository)
+
+
+@pytest.mark.usefixtures("use")
+def test_gitignore_above_counts_and_is_never_changed(
+    repository: GitRepository, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A repository can hold several projects, and the user may have opened only one."""
+    repository.commit({"projects/one/a.py": "x = 1\n", ".gitignore": "bin/\n"})
+    folder = repository.path / "projects/one"
+    monkeypatch.setenv("PRE_PUSH_SECURITY_FOLDER", f"{folder.as_posix()}/")
+    assert cli.main(["scan"]) == 0
+
+    assert cli.main(["save-report"]) == 0
+    assert "WARNING: Git does not ignore this report" in capsys.readouterr().out
+    (file,) = folder.glob("artifacts/security/*.md")
+    assert repository.git("diff", "--name-only") == ""
+
+    file.unlink()
+    repository.commit({".gitignore": "artifacts/\n"})
+    assert cli.main(["save-report"]) == 0
+    assert "WARNING" not in capsys.readouterr().out
+    assert is_ignored(repository)
+
+
+@pytest.mark.usefixtures("use")
+def test_committed_artifacts_are_left_alone(repository: GitRepository, capsys: pytest.CaptureFixture[str]) -> None:
+    repository.commit({"artifacts/logo.svg": "x", ".gitignore": "bin/\n"})
+    assert cli.main(["scan"]) == 0
+
+    assert cli.main(["save-report"]) == 0
+
+    assert "WARNING" in capsys.readouterr().out
+    assert repository.git("diff", "--name-only") == ""

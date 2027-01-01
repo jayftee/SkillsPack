@@ -343,6 +343,7 @@ python_intact() {
 run_app() {
   PRE_PUSH_SECURITY_HOME=$private \
     PRE_PUSH_SECURITY_REPOSITORY=$repository \
+    PRE_PUSH_SECURITY_FOLDER=$folder \
     PRE_PUSH_SECURITY_ORIGINAL_PATH=$original_path \
     MSYS2_ARG_CONV_EXCL='*' \
     "$python" -I -B "$scripts/app" "$@"
@@ -408,6 +409,8 @@ fi
 
 # A hook receives GIT_DIR from Git. Use it to find the repository, then drop it so it cannot redirect later commands.
 repository=$("$git" rev-parse --show-toplevel 2> /dev/null)
+# A Git alias starts at the top of the repository, and GIT_PREFIX says where the user is. It is empty at the top.
+folder=$repository/${GIT_PREFIX-$("$git" rev-parse --show-prefix 2> /dev/null)}
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
 python=$private/python/tools/python.exe
