@@ -1,0 +1,16 @@
+#!/bin/sh
+# pre-push-security: checks what is about to be pushed. Remove this with "run.sh remove-hook".
+run=
+{ IFS= read -r run < "${PRE_PUSH_SECURITY_HOME:-$LOCALAPPDATA/pre-push-security}/skill.txt"; } 2> /dev/null
+if [ ! -f "$run" ]; then
+  echo "pre-push-security: push blocked, because the skill was moved or removed. Nothing was checked." >&2
+  echo "  If it was moved:   start \"run.sh install-hook\" from its new folder, in this repository." >&2
+  echo "  If it was removed: delete $0. If there is a pre-push.next beside it, rename that to pre-push." >&2
+  exit 3
+fi
+# Git expects nothing on the standard output. Git's own Bash is used, because this runs in Git's own shell.
+[ -f "$0.next" ] || exec /bin/bash "$run" hook "$@" >&2
+# Another hook is combined with this one. Both need what Git sends.
+input=$(cat)
+printf '%s\n' "$input" | /bin/bash "$run" hook "$@" >&2 || exit
+printf '%s\n' "$input" | "$0.next" "$@"

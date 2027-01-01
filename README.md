@@ -11,6 +11,10 @@ Each skill targets one language/ecosystem, because "initialize a project folder"
 - **C#** (`init-csharp-project`) — the four-analyzer set (the built-in Roslyn/.NET analyzers, `Microsoft.VisualStudio.Threading.Analyzers`, StyleCop, and a custom Clean-Code-derived analyzer, `CleanCoders.Analyzers`), wired through `.editorconfig`, `Directory.Build.props` and MSBuild/NuGet conventions, plus the `Crap4DotNet` complexity/coverage tool and a `docs/src/tests` folder skeleton.
 - **Python** (`init-python-project`) — a project `.venv` (from system Python or an ArcGIS Pro clone), ruff, strict mypy, pytest with branch coverage, import-linter, crap4py and pip-audit, all configured in a single `pyproject.toml` and run through poethepoet and VS Code tasks, plus a layered `src/` package with a working sample.
 
+One skill is not about starting a project, but about what leaves it:
+
+- **Security, for Python and C#** (`pre-push-security`) — finds secrets, vulnerable packages, insecure code, and sensitive data leaking through logs and errors, before a push to GitHub. It runs pinned scanners from a private folder, explains what they find, fixes only what you approve, and can check every push through a Git hook. Windows only.
+
 This started as a plan to ship the C# config as a `dotnet new` item template distributed through a local NuGet feed. That's C#-specific plumbing (MSBuild, `PackageReference`, `nuget.config`) that doesn't generalize to Python, which has its own idiomatic tooling. A Claude Code Skill is the layer that *does* generalize: a skill is just instructions plus bundled files that Claude executes with its own file tools, so "initialize a C# folder" and "initialize a Python folder" can be two skills sharing one distribution mechanism, each with its own payload underneath. The NuGet item template idea isn't dead — the C# skill could still shell out to it once it exists — but it's no longer required to get value today; the skill can copy/merge the payload files directly.
 
 Python's baseline mirrors the C# one in *spirit*, not in mechanism. Python has no build-time analyzer pass, so the quality layer is a set of command-line tools chained by one task runner, the same relationship `Crap4DotNet` has to the C# analyzer stack. The real structural difference: `pyproject.toml` is both the project's identity and the tool-config hub, where C# keeps those apart (`.csproj` vs. `Directory.Build.props`), so the Python skill has to merge into the project file and derive an import name from the project name. See [`init-python-project`'s `CONTEXT.md`](./skills/in-progress/init-python-project/CONTEXT.md) for the reasoning.
@@ -46,6 +50,7 @@ This repo has no `.claude-plugin/plugin.json` yet — that's the eventual step o
 |---|---|---|
 | [`init-csharp-project`](./skills/in-progress/init-csharp-project/) | `in-progress` | `SKILL.md`/`CONTEXT.md`/`TOOLSET.md` written; config-first path (file copy, local NuGet feed, `Crap4DotNet` local-tool install) confirmed twice against a real empty folder. Scaffolded path (`dotnet new` → restore/build → the four-layer rule-violation check) not yet exercised — see its [`CONTEXT.md`](./skills/in-progress/init-csharp-project/CONTEXT.md) |
 | [`init-python-project`](./skills/in-progress/init-python-project/) | `in-progress` | `SKILL.md`/`MERGING.md`/`CONTEXT.md`, payload under `files/` and `files-arcgis/`, copy script under `scripts/`. Fresh-folder path run end to end on system Python and on an ArcGIS Pro 3.7.2 clone: `check` and `audit` pass, each check fails on a deliberate violation, the clone is left unchanged. Merge paths not yet exercised — see its `SKILL.md` |
+| [`pre-push-security`](./skills/in-progress/pre-push-security/) | `in-progress` | Works, with Claude Code and GitHub Copilot or from the command line. Tried on copies of nine real Python and C# projects, with 24 of their commits pushed again through the hook. Not used yet in daily work, or on a managed work computer. **Before you install it, read its [`README.md`](./skills/in-progress/pre-push-security/README.md)**, which explains antivirus alerts about Semgrep's rules. Skill scanners such as SkillSpector give it their worst score, because it talks about attacks in order to prevent them: each finding is explained in its [`CONTEXT.md`](./skills/in-progress/pre-push-security/CONTEXT.md#scans-of-the-skill-itself) |
 
 ## Using a skill from this repo
 
@@ -84,4 +89,5 @@ A newly-created top-level `.claude\skills\` folder needs a Claude Code restart t
 
 1. Run `init-csharp-project` through its scaffolded path end-to-end (`dotnet new` → restore/build → the four-layer rule-violation check) — only the config-first path has real runs behind it so far.
 2. Run `init-python-project` against an existing project (the `MERGING.md` paths); only fresh folders have been run so far.
-3. Once both have survived real use on real projects, move them into a topic bucket.
+3. Use `pre-push-security` in daily work, and on a work computer once its security team has answered.
+4. Once a skill has survived real use on real projects, move it into a topic bucket.

@@ -1,0 +1,5 @@
+{
+  "blocked_tools": ["semgrep", "gitleaks", "dep-scan"],
+  "ai_review": "ask",
+  "projects": {}
+}

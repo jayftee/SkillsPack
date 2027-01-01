@@ -1,0 +1,660 @@
+[
+  {
+    "name": "A password, token or key is written to a log",
+    "id": "LEAK101",
+    "description": "A password, token or key is written to a log",
+    "recommendation": "Leave the value out of the message, or hide it. Logs are copied, kept and read by many people.",
+    "applies_to": [
+      "python"
+    ],
+    "tags": [
+      "PrePushSecurity.Leak"
+    ],
+    "severity": "important",
+    "confidence": "high",
+    "rule_info": "",
+    "patterns": [
+      {
+        "pattern": "(?:\\b\\w*log(?:ger|ging)?(?:\\(\\))?\\.(?:debug|info|warn(?:ing)?|error|critical|exception|log)|(?<![\\w.])print|\\bwarnings\\.warn|\\bsys\\.std(?:out|err)\\.write)\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()])*\\))*\\))|\\(){0,400}?(?<!\\b(?:len|bool|type|typeof|nameof|IsNullOr\\w+|\\w*(?:mask|redact|sanitize|obfuscate|scrub|encrypt)\\w*)\\([^()]*)(?<!(?:\\b|_)(?:has|is|needs|no|invalid|missing|forgot|reset|change)_?)(?:password|passwd|(?<![a-z])pwd|passphrase|secret(?!ar)|credential|connection_?string|(?:api|access|private)_?key|(?<!(?:cancellation|next|page|continuation|start|end|last|current|stop)_?)token(?![a-z]))(?!\\w*?(?:count|length|len\\b|size|expir|valid|changed|reset|polic|type|name|service|provider|manager|handler|factory|generator|options|settings|field|file|path|url|uri|endpoint|enabled|required|missing|exists|sent|template|sender|client|subject|host|server|queue|source|location|index|position)|\\w*\\s*(?:\\bis\\b|==|!=)|\\w*\\??\\.(?:Length|Count|HasValue)\\b)",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": [
+          "i"
+        ]
+      },
+      {
+        "pattern": "(?:\\b\\w*log(?:ger|ging)?(?:\\(\\))?\\.(?:debug|info|warn(?:ing)?|error|critical|exception|log)|(?<![\\w.])print|\\bwarnings\\.warn|\\bsys\\.std(?:out|err)\\.write)\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()])*\\))*\\))|\\(){0,400}?\\b[rR]?[fF][rR]?(?:\"[^\"\\r\\n]*?|'[^'\\r\\n]*?)(?<!\\{)\\{[^{}\"'\\r\\n]*?(?<!\\b(?:len|bool|type|typeof|nameof|IsNullOr\\w+|\\w*(?:mask|redact|sanitize|obfuscate|scrub|encrypt)\\w*)\\([^()]*)(?<!(?:\\b|_)(?:has|is|needs|no|invalid|missing|forgot|reset|change)_?)(?:password|passwd|(?<![a-z])pwd|passphrase|secret(?!ar)|credential|connection_?string|(?:api|access|private)_?key|(?<!(?:cancellation|next|page|continuation|start|end|last|current|stop)_?)token(?![a-z]))(?!\\w*?(?:count|length|len\\b|size|expir|valid|changed|reset|polic|type|name|service|provider|manager|handler|factory|generator|options|settings|field|file|path|url|uri|endpoint|enabled|required|missing|exists|sent|template|sender|client|subject|host|server|queue|source|location|index|position)|\\w*\\s*(?:\\bis\\b|==|!=)|\\w*\\??\\.(?:Length|Count|HasValue)\\b)",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": [
+          "i"
+        ]
+      }
+    ],
+    "must-match": [
+      "logger.info(\"Signed in with %s\", password)",
+      "logging.debug(f\"token: {user.access_token}\")",
+      "self._log.error(\n    \"Failed (%s): %s\",\n    str(error),\n    settings[\"x\"].api_key,\n)",
+      "print(client_secret)"
+    ],
+    "must-not-match": [
+      "logger.info(\"The password was changed\")",
+      "logger.info(\"Password length: %d\", len(password))",
+      "logger.info(f\"password: {mask(password)}\")",
+      "logger.info(\"Done\"); save(password)",
+      "logger.debug(\"Has one: %s\", password is not None)",
+      "logger.debug(\"Kind: %s\", token_type)"
+    ]
+  },
+  {
+    "name": "A password, token or key is written to a log",
+    "id": "LEAK102",
+    "description": "A password, token or key is written to a log",
+    "recommendation": "Leave the value out of the message, or hide it. Logs are copied, kept and read by many people.",
+    "applies_to": [
+      "csharp",
+      "razor"
+    ],
+    "tags": [
+      "PrePushSecurity.Leak"
+    ],
+    "severity": "important",
+    "confidence": "high",
+    "rule_info": "",
+    "patterns": [
+      {
+        "pattern": "(?:\\b\\w*log(?:ger)?[?!]?\\.(?:Log(?:Trace|Debug|Information|Warning|Error|Critical)?|Trace|Debug|Verbose|Info(?:rmation)?|Warn(?:ing)?|Error|Fatal|Critical)|\\bConsole\\.(?:(?:Out|Error)\\.)?Write(?:Line)?(?:Async)?|\\b(?:Debug|Trace)\\.(?:Write(?:Line)?|Print|Trace(?:Information|Warning|Error)))\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()])*\\))*\\))|\\(){0,400}?(?<!\\b(?:len|bool|type|typeof|nameof|IsNullOr\\w+|\\w*(?:mask|redact|sanitize|obfuscate|scrub|encrypt)\\w*)\\([^()]*)(?<!(?:\\b|_)(?:has|is|needs|no|invalid|missing|forgot|reset|change)_?)(?:password|passwd|(?<![a-z])pwd|passphrase|secret(?!ar)|credential|connection_?string|(?:api|access|private)_?key|(?<!(?:cancellation|next|page|continuation|start|end|last|current|stop)_?)token(?![a-z]))(?!\\w*?(?:count|length|len\\b|size|expir|valid|changed|reset|polic|type|name|service|provider|manager|handler|factory|generator|options|settings|field|file|path|url|uri|endpoint|enabled|required|missing|exists|sent|template|sender|client|subject|host|server|queue|source|location|index|position)|\\w*\\s*(?:\\bis\\b|==|!=)|\\w*\\??\\.(?:Length|Count|HasValue)\\b)",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": [
+          "i"
+        ]
+      },
+      {
+        "pattern": "(?:\\b\\w*log(?:ger)?[?!]?\\.(?:Log(?:Trace|Debug|Information|Warning|Error|Critical)?|Trace|Debug|Verbose|Info(?:rmation)?|Warn(?:ing)?|Error|Fatal|Critical)|\\bConsole\\.(?:(?:Out|Error)\\.)?Write(?:Line)?(?:Async)?|\\b(?:Debug|Trace)\\.(?:Write(?:Line)?|Print|Trace(?:Information|Warning|Error)))\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()])*\\))*\\))|\\(){0,400}?[$@]{0,2}\"[^\"\\r\\n]*?(?<!\\{)\\{[^{}\"\\r\\n]*?(?<!\\b(?:len|bool|type|typeof|nameof|IsNullOr\\w+|\\w*(?:mask|redact|sanitize|obfuscate|scrub|encrypt)\\w*)\\([^()]*)(?<!(?:\\b|_)(?:has|is|needs|no|invalid|missing|forgot|reset|change)_?)(?:password|passwd|(?<![a-z])pwd|passphrase|secret(?!ar)|credential|connection_?string|(?:api|access|private)_?key|(?<!(?:cancellation|next|page|continuation|start|end|last|current|stop)_?)token(?![a-z]))(?!\\w*?(?:count|length|len\\b|size|expir|valid|changed|reset|polic|type|name|service|provider|manager|handler|factory|generator|options|settings|field|file|path|url|uri|endpoint|enabled|required|missing|exists|sent|template|sender|client|subject|host|server|queue|source|location|index|position)|\\w*\\s*(?:\\bis\\b|==|!=)|\\w*\\??\\.(?:Length|Count|HasValue)\\b)",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": [
+          "i"
+        ]
+      }
+    ],
+    "must-match": [
+      "_logger.LogInformation(\"Signed in with {Value}\", user.Password);",
+      "_logger.LogDebug(\"Signed in with {Password}\", value);",
+      "Log.Error(ex, $\"Failed for {name} with {accessToken}\");",
+      "Console.WriteLine(connectionString);"
+    ],
+    "must-not-match": [
+      "_logger.LogInformation(\"The password was changed\");",
+      "_logger.LogInformation(\"Length: {Length}\", password.Length);",
+      "_logger.LogInformation(\"Missing: {Missing}\", string.IsNullOrEmpty(password));",
+      "_logger.LogInformation(\"Stopped: {Value}\", cancellationToken);",
+      "_logger.LogInformation(\"Done\"); Save(password);"
+    ]
+  },
+  {
+    "name": "Personal data is written to a log",
+    "id": "LEAK103",
+    "description": "Personal data is written to a log",
+    "recommendation": "Leave the value out of the message, or hide it. Logs are copied, kept and read by many people.",
+    "applies_to": [
+      "python"
+    ],
+    "tags": [
+      "PrePushSecurity.Leak"
+    ],
+    "severity": "moderate",
+    "confidence": "high",
+    "rule_info": "",
+    "patterns": [
+      {
+        "pattern": "(?:\\b\\w*log(?:ger|ging)?(?:\\(\\))?\\.(?:debug|info|warn(?:ing)?|error|critical|exception|log)|(?<![\\w.])print|\\bwarnings\\.warn|\\bsys\\.std(?:out|err)\\.write)\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()])*\\))*\\))|\\(){0,400}?(?<!\\b(?:len|bool|type|typeof|nameof|IsNullOr\\w+|\\w*(?:mask|redact|sanitize|obfuscate|scrub|encrypt)\\w*)\\([^()]*)(?<!(?:\\b|_)(?:has|is|needs|no|invalid|missing|send|sent)_?)(?:(?<![a-z])ssn(?![a-z])|social_?(?:security|insurance)|credit_?card|card_?number|(?<![a-z])(?:cvv|iban)(?![a-z])|date_?of_?birth|birth_?date|passport|(?<![a-z])e?_?mail_?address|(?<![a-z])email(?![a-z])|phone(?:_?number)?|(?:home|street|postal)_?address|driver_?licen[cs]e)(?!\\w*?(?:count|length|len\\b|size|expir|valid|changed|reset|polic|type|name|service|provider|manager|handler|factory|generator|options|settings|field|file|path|url|uri|endpoint|enabled|required|missing|exists|sent|template|sender|client|subject|host|server|queue|source|location|index|position)|\\w*\\s*(?:\\bis\\b|==|!=)|\\w*\\??\\.(?:Length|Count|HasValue)\\b)",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": [
+          "i"
+        ]
+      },
+      {
+        "pattern": "(?:\\b\\w*log(?:ger|ging)?(?:\\(\\))?\\.(?:debug|info|warn(?:ing)?|error|critical|exception|log)|(?<![\\w.])print|\\bwarnings\\.warn|\\bsys\\.std(?:out|err)\\.write)\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()])*\\))*\\))|\\(){0,400}?\\b[rR]?[fF][rR]?(?:\"[^\"\\r\\n]*?|'[^'\\r\\n]*?)(?<!\\{)\\{[^{}\"'\\r\\n]*?(?<!\\b(?:len|bool|type|typeof|nameof|IsNullOr\\w+|\\w*(?:mask|redact|sanitize|obfuscate|scrub|encrypt)\\w*)\\([^()]*)(?<!(?:\\b|_)(?:has|is|needs|no|invalid|missing|send|sent)_?)(?:(?<![a-z])ssn(?![a-z])|social_?(?:security|insurance)|credit_?card|card_?number|(?<![a-z])(?:cvv|iban)(?![a-z])|date_?of_?birth|birth_?date|passport|(?<![a-z])e?_?mail_?address|(?<![a-z])email(?![a-z])|phone(?:_?number)?|(?:home|street|postal)_?address|driver_?licen[cs]e)(?!\\w*?(?:count|length|len\\b|size|expir|valid|changed|reset|polic|type|name|service|provider|manager|handler|factory|generator|options|settings|field|file|path|url|uri|endpoint|enabled|required|missing|exists|sent|template|sender|client|subject|host|server|queue|source|location|index|position)|\\w*\\s*(?:\\bis\\b|==|!=)|\\w*\\??\\.(?:Length|Count|HasValue)\\b)",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": [
+          "i"
+        ]
+      }
+    ],
+    "must-match": [
+      "logger.info(\"New user: %s\", user.email)",
+      "logger.info(f\"Checked {credit_card}\")",
+      "print(person.date_of_birth)"
+    ],
+    "must-not-match": [
+      "logger.info(\"The email was sent\")",
+      "logger.info(\"Sent: %d\", email_count)",
+      "logger.info(\"Loaded %s\", className)"
+    ]
+  },
+  {
+    "name": "Personal data is written to a log",
+    "id": "LEAK104",
+    "description": "Personal data is written to a log",
+    "recommendation": "Leave the value out of the message, or hide it. Logs are copied, kept and read by many people.",
+    "applies_to": [
+      "csharp",
+      "razor"
+    ],
+    "tags": [
+      "PrePushSecurity.Leak"
+    ],
+    "severity": "moderate",
+    "confidence": "high",
+    "rule_info": "",
+    "patterns": [
+      {
+        "pattern": "(?:\\b\\w*log(?:ger)?[?!]?\\.(?:Log(?:Trace|Debug|Information|Warning|Error|Critical)?|Trace|Debug|Verbose|Info(?:rmation)?|Warn(?:ing)?|Error|Fatal|Critical)|\\bConsole\\.(?:(?:Out|Error)\\.)?Write(?:Line)?(?:Async)?|\\b(?:Debug|Trace)\\.(?:Write(?:Line)?|Print|Trace(?:Information|Warning|Error)))\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()])*\\))*\\))|\\(){0,400}?(?<!\\b(?:len|bool|type|typeof|nameof|IsNullOr\\w+|\\w*(?:mask|redact|sanitize|obfuscate|scrub|encrypt)\\w*)\\([^()]*)(?<!(?:\\b|_)(?:has|is|needs|no|invalid|missing|send|sent)_?)(?:(?<![a-z])ssn(?![a-z])|social_?(?:security|insurance)|credit_?card|card_?number|(?<![a-z])(?:cvv|iban)(?![a-z])|date_?of_?birth|birth_?date|passport|(?<![a-z])e?_?mail_?address|(?<![a-z])email(?![a-z])|phone(?:_?number)?|(?:home|street|postal)_?address|driver_?licen[cs]e)(?!\\w*?(?:count|length|len\\b|size|expir|valid|changed|reset|polic|type|name|service|provider|manager|handler|factory|generator|options|settings|field|file|path|url|uri|endpoint|enabled|required|missing|exists|sent|template|sender|client|subject|host|server|queue|source|location|index|position)|\\w*\\s*(?:\\bis\\b|==|!=)|\\w*\\??\\.(?:Length|Count|HasValue)\\b)",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": [
+          "i"
+        ]
+      },
+      {
+        "pattern": "(?:\\b\\w*log(?:ger)?[?!]?\\.(?:Log(?:Trace|Debug|Information|Warning|Error|Critical)?|Trace|Debug|Verbose|Info(?:rmation)?|Warn(?:ing)?|Error|Fatal|Critical)|\\bConsole\\.(?:(?:Out|Error)\\.)?Write(?:Line)?(?:Async)?|\\b(?:Debug|Trace)\\.(?:Write(?:Line)?|Print|Trace(?:Information|Warning|Error)))\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()])*\\))*\\))|\\(){0,400}?[$@]{0,2}\"[^\"\\r\\n]*?(?<!\\{)\\{[^{}\"\\r\\n]*?(?<!\\b(?:len|bool|type|typeof|nameof|IsNullOr\\w+|\\w*(?:mask|redact|sanitize|obfuscate|scrub|encrypt)\\w*)\\([^()]*)(?<!(?:\\b|_)(?:has|is|needs|no|invalid|missing|send|sent)_?)(?:(?<![a-z])ssn(?![a-z])|social_?(?:security|insurance)|credit_?card|card_?number|(?<![a-z])(?:cvv|iban)(?![a-z])|date_?of_?birth|birth_?date|passport|(?<![a-z])e?_?mail_?address|(?<![a-z])email(?![a-z])|phone(?:_?number)?|(?:home|street|postal)_?address|driver_?licen[cs]e)(?!\\w*?(?:count|length|len\\b|size|expir|valid|changed|reset|polic|type|name|service|provider|manager|handler|factory|generator|options|settings|field|file|path|url|uri|endpoint|enabled|required|missing|exists|sent|template|sender|client|subject|host|server|queue|source|location|index|position)|\\w*\\s*(?:\\bis\\b|==|!=)|\\w*\\??\\.(?:Length|Count|HasValue)\\b)",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": [
+          "i"
+        ]
+      }
+    ],
+    "must-match": [
+      "_logger.LogInformation(\"New user: {Value}\", user.Email);",
+      "_logger.LogInformation(\"New user: {EmailAddress}\", value);",
+      "Console.WriteLine(person.DateOfBirth);"
+    ],
+    "must-not-match": [
+      "_logger.LogInformation(\"The email was sent\");",
+      "_logger.LogInformation(\"Loaded {Name}\", className);",
+      "_logger.LogInformation(\"Sent by {Name}\", nameof(Email));"
+    ]
+  },
+  {
+    "name": "The details of an exception are returned to the user",
+    "id": "LEAK105",
+    "description": "The details of an exception are returned to the user",
+    "recommendation": "Log the exception on the server, and return a general message with an identifier to find it again.",
+    "applies_to": [
+      "python"
+    ],
+    "tags": [
+      "PrePushSecurity.Leak"
+    ],
+    "severity": "important",
+    "confidence": "high",
+    "rule_info": "",
+    "patterns": [
+      {
+        "pattern": "(?:\\b(?:jsonify|make_response|abort|render|render_template(?:_string)?|HTTPException|HttpResponse\\w*|\\w*Response)|\\bself\\.(?:write|finish|send_error|wfile\\.write)|\\b(?:response|resp)\\.write)\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()])*\\))*\\))|\\(){0,400}?\\b(?:traceback\\.)?format_(?:exc|exception|tb|stack)\\(",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "\\breturn\\s+(?:traceback\\.)?format_(?:exc|exception)\\([^()\\r\\n]*\\)\\s*,\\s*[45]\\d\\d\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "\\breturn\\s*\\(?\\s*(?:\\{(?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'{}]|\\{(?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'{}])*\\}){0,400}?){1,3}\\b(?:traceback\\.)?format_(?:exc|exception|tb|stack)\\((?:(?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'{}]|\\{(?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'{}])*\\}){0,400}?\\}){1,3}\\s*,\\s*[45]\\d\\d\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      }
+    ],
+    "must-match": [
+      "return jsonify({\"error\": traceback.format_exc()}), 500",
+      "return traceback.format_exc(), 500",
+      "return {\"error\": traceback.format_exc()}, 500",
+      "return {\n    \"error\": {\"kind\": \"x\", \"details\": traceback.format_exc()},\n}, 500",
+      "return HttpResponse(traceback.format_exc(), status=500)"
+    ],
+    "must-not-match": [
+      "logger.error(traceback.format_exc())",
+      "logger.error(traceback.format_exc())\nreturn jsonify({\"error\": \"Something failed\"}), 500",
+      "return {\"error\": \"x\"}, 500\nlogger.error(traceback.format_exc(), {\"a\": 1}, 500)",
+      "results.append({\"error\": traceback.format_exc()})"
+    ]
+  },
+  {
+    "name": "The details of an exception are returned to the user",
+    "id": "LEAK106",
+    "description": "The details of an exception are returned to the user",
+    "recommendation": "Log the exception on the server, and return a general message with an identifier to find it again.",
+    "applies_to": [
+      "csharp",
+      "razor"
+    ],
+    "tags": [
+      "PrePushSecurity.Leak"
+    ],
+    "severity": "important",
+    "confidence": "high",
+    "rule_info": "",
+    "patterns": [
+      {
+        "pattern": "(?:\\b(?:Ok|BadRequest|StatusCode|Problem|Content|Json|NotFound|Conflict|UnprocessableEntity|InternalServerError|\\w*(?:Object|Json|Content)Result)|\\bResponse\\.(?:Body\\.)?Write(?:Async|AsJsonAsync)?)\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()])*\\))*\\))|\\(){0,400}?(?<![\\w.])(?:e|ex|exc|err|error|exception|\\w+Exception)\\??\\.(?:ToString\\(\\)|StackTrace\\b|InnerException\\b)",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "(?:\\b(?:Ok|BadRequest|StatusCode|Problem|Content|Json|NotFound|Conflict|UnprocessableEntity|InternalServerError|\\w*(?:Object|Json|Content)Result)|\\bResponse\\.(?:Body\\.)?Write(?:Async|AsJsonAsync)?)\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()])*\\))*\\))|\\(){0,400}?(?<![\\w.])(?:ex|exception)\\s*[,)]",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "(?:\\b(?:Ok|BadRequest|StatusCode|Problem|Content|Json|NotFound|Conflict|UnprocessableEntity|InternalServerError|\\w*(?:Object|Json|Content)Result)|\\bResponse\\.(?:Body\\.)?Write(?:Async|AsJsonAsync)?)\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()])*\\))*\\))|\\(){0,400}?\\$@?\"[^\"\\r\\n]*?(?<!\\{)\\{[^{}\"\\r\\n]*?(?:(?<![\\w.])(?:e|ex|exc|err|error|exception|\\w+Exception)\\??\\.(?:ToString\\(\\)|StackTrace\\b|InnerException\\b)|(?<![\\w.])(?:ex|exception)\\})",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "\\bDetail\\s*=\\s*(?<![\\w.])(?:e|ex|exc|err|error|exception|\\w+Exception)\\??\\.(?:ToString\\(\\)|StackTrace\\b|InnerException\\b)",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      }
+    ],
+    "must-match": [
+      "return StatusCode(500, ex.ToString());",
+      "return BadRequest(new { error = ex.StackTrace });",
+      "return StatusCode(500, ex);",
+      "return Problem($\"Failed: {ex}\");",
+      "var problem = new ProblemDetails { Detail = exception.ToString() };"
+    ],
+    "must-not-match": [
+      "_logger.LogError(ex, \"Failed\");\nreturn StatusCode(500, \"Something failed\");",
+      "return Ok(example.ToString());"
+    ]
+  },
+  {
+    "name": "The message of an exception is returned to the user",
+    "id": "LEAK107",
+    "description": "The message of an exception is returned to the user",
+    "recommendation": "Log the exception on the server, and return a general message with an identifier to find it again.",
+    "applies_to": [
+      "python"
+    ],
+    "tags": [
+      "PrePushSecurity.Leak"
+    ],
+    "severity": "moderate",
+    "confidence": "high",
+    "rule_info": "",
+    "patterns": [
+      {
+        "pattern": "(?:\\b(?:jsonify|make_response|abort|render|render_template(?:_string)?|HTTPException|HttpResponse\\w*|\\w*Response)|\\bself\\.(?:write|finish|send_error|wfile\\.write)|\\b(?:response|resp)\\.write)\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()])*\\))*\\))|\\(){0,400}?\\b(?:str|repr)\\(\\s*(?<![\\w.])(?:e|ex|exc|err|error|exception)(?![\\w(=]|\\.(?!args|message))",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "(?:\\b(?:jsonify|make_response|abort|render|render_template(?:_string)?|HTTPException|HttpResponse\\w*|\\w*Response)|\\bself\\.(?:write|finish|send_error|wfile\\.write)|\\b(?:response|resp)\\.write)\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()])*\\))*\\))|\\(){0,400}?\\b[rR]?[fF][rR]?(?:\"[^\"\\r\\n]*?|'[^'\\r\\n]*?)(?<!\\{)\\{[^{}\"'\\r\\n]*?(?<![\\w.])(?:e|ex|exc|err|error|exception)(?![\\w(=]|\\.(?!args|message))",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "\\breturn\\s+(?:str|repr)\\(\\s*(?<![\\w.])(?:e|ex|exc|err|error|exception)(?![\\w(=]|\\.(?!args|message))\\s*\\)\\s*,\\s*[45]\\d\\d\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "\\breturn\\s*\\(?\\s*(?:\\{(?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'{}]|\\{(?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'{}])*\\}){0,400}?){1,3}\\b(?:str|repr)\\(\\s*(?<![\\w.])(?:e|ex|exc|err|error|exception)(?![\\w(=]|\\.(?!args|message))(?:(?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'{}]|\\{(?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'{}])*\\}){0,400}?\\}){1,3}\\s*,\\s*[45]\\d\\d\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      }
+    ],
+    "must-match": [
+      "raise HTTPException(status_code=500, detail=str(e))",
+      "return jsonify(error=f\"Failed: {exc}\"), 500",
+      "return str(e), 500",
+      "return {\"error\": str(e)}, 400"
+    ],
+    "must-not-match": [
+      "logger.error(str(e))\nraise HTTPException(status_code=500, detail=\"Something failed\")",
+      "return JSONResponse(content=str(entry))",
+      "return PlainTextResponse(headers={\"Range\": f\"*/{exc.max_size}\"})"
+    ]
+  },
+  {
+    "name": "The message of an exception is returned to the user",
+    "id": "LEAK108",
+    "description": "The message of an exception is returned to the user",
+    "recommendation": "Log the exception on the server, and return a general message with an identifier to find it again.",
+    "applies_to": [
+      "csharp",
+      "razor"
+    ],
+    "tags": [
+      "PrePushSecurity.Leak"
+    ],
+    "severity": "moderate",
+    "confidence": "high",
+    "rule_info": "",
+    "patterns": [
+      {
+        "pattern": "(?:\\b(?:Ok|BadRequest|StatusCode|Problem|Content|Json|NotFound|Conflict|UnprocessableEntity|InternalServerError|\\w*(?:Object|Json|Content)Result)|\\bResponse\\.(?:Body\\.)?Write(?:Async|AsJsonAsync)?)\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()])*\\))*\\))|\\(){0,400}?(?<![\\w.])(?:e|ex|exc|err|error|exception|\\w+Exception)\\??\\.Message\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "(?:\\b(?:Ok|BadRequest|StatusCode|Problem|Content|Json|NotFound|Conflict|UnprocessableEntity|InternalServerError|\\w*(?:Object|Json|Content)Result)|\\bResponse\\.(?:Body\\.)?Write(?:Async|AsJsonAsync)?)\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|(?:@\\$?|\\$@)\"(?:\"\"|[^\"])*\"|(?<!@|@\\$)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])+')|[^\\\"'()])*\\))*\\))|\\(){0,400}?\\$@?\"[^\"\\r\\n]*?(?<!\\{)\\{[^{}\"\\r\\n]*?(?<![\\w.])(?:e|ex|exc|err|error|exception|\\w+Exception)\\??\\.Message\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "\\bDetail\\s*=\\s*(?<![\\w.])(?:e|ex|exc|err|error|exception|\\w+Exception)\\??\\.Message\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      }
+    ],
+    "must-match": [
+      "return BadRequest(ex.Message);",
+      "return StatusCode(500, $\"Failed: {ex.Message}\");"
+    ],
+    "must-not-match": [
+      "_logger.LogError(ex.Message);\nreturn StatusCode(500, \"Something failed\");",
+      "return Ok(chat.Message);"
+    ]
+  },
+  {
+    "name": "Detailed error pages are turned on",
+    "id": "LEAK109",
+    "description": "Detailed error pages are turned on",
+    "recommendation": "Turn this on only in development, for example from an environment variable that is off by default.",
+    "applies_to": [
+      "python"
+    ],
+    "tags": [
+      "PrePushSecurity.Leak"
+    ],
+    "severity": "important",
+    "confidence": "high",
+    "rule_info": "",
+    "patterns": [
+      {
+        "pattern": "\\b(?:\\w*app|application|server)\\.run(?:_server)?\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()])*\\))*\\))|\\(){0,400}?\\bdebug\\s*=\\s*True\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "\\b(?:Flask|FastAPI|Starlette|Dash)\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|(?>\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()]|\\((?:(?>\"{3}[\\s\\S]*?\"{3}|'{3}[\\s\\S]*?'{3}|\"(?:\\\\.|[^\"\\\\\\r\\n])*\"|'(?:\\\\.|[^'\\\\\\r\\n])*')|[^\\\"'()])*\\))*\\))|\\(){0,400}?\\bdebug\\s*=\\s*True\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "\\b\\w*app\\.debug\\s*=\\s*True\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "\\bconfig\\[\\s*[\"']DEBUG[\"']\\s*\\]\\s*=\\s*True\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      }
+    ],
+    "must-match": [
+      "app.run(host=\"0.0.0.0\", debug=True)",
+      "app = FastAPI(debug=True)",
+      "app.config[\"DEBUG\"] = True"
+    ],
+    "must-not-match": [
+      "app.run(debug=False)",
+      "app.run(debug=settings.debug)",
+      "run_tests(debug=True)"
+    ]
+  },
+  {
+    "name": "Django shows detailed error pages",
+    "id": "LEAK110",
+    "description": "Django shows detailed error pages",
+    "recommendation": "Turn this on only in development, for example from an environment variable that is off by default.",
+    "applies_to": [
+      "python"
+    ],
+    "tags": [
+      "PrePushSecurity.Leak"
+    ],
+    "severity": "important",
+    "confidence": "high",
+    "rule_info": "",
+    "patterns": [
+      {
+        "pattern": "^DEBUG\\s*=\\s*True\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": [
+          "m"
+        ]
+      }
+    ],
+    "must-match": [
+      "DEBUG = True\nALLOWED_HOSTS = []"
+    ],
+    "must-not-match": [
+      "DEBUG = False\nALLOWED_HOSTS = []",
+      "DEBUG = True"
+    ],
+    "conditions": [
+      {
+        "pattern": {
+          "pattern": "\\b(?:INSTALLED_APPS|ALLOWED_HOSTS|MIDDLEWARE)\\b",
+          "type": "regex",
+          "scopes": [
+            "code"
+          ]
+        },
+        "negate_finding": false,
+        "search_in": "same-file"
+      }
+    ]
+  },
+  {
+    "name": "Detailed error pages are turned on",
+    "id": "LEAK111",
+    "description": "Detailed error pages are turned on",
+    "recommendation": "Turn this on only in development, for example from an environment variable that is off by default.",
+    "applies_to": [
+      "csharp",
+      "razor"
+    ],
+    "tags": [
+      "PrePushSecurity.Leak"
+    ],
+    "severity": "important",
+    "confidence": "high",
+    "rule_info": "",
+    "patterns": [
+      {
+        "pattern": "\\.Use(?:DeveloperExceptionPage|DatabaseErrorPage)\\(",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "\\b(?:EnableDetailedErrors|DetailedErrors|IncludeExceptionDetailInFaults)\\s*=\\s*true\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "\\.EnableDetailedErrors\\(\\s*(?:true\\s*)?\\)",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "\\bIncludeErrorDetailPolicy\\.Always\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      }
+    ],
+    "must-match": [
+      "app.UseDeveloperExceptionPage();",
+      "options.EnableDetailedErrors = true;",
+      "if (!app.Environment.IsDevelopment())\n{\n    app.UseDeveloperExceptionPage();\n}"
+    ],
+    "must-not-match": [
+      "if (app.Environment.IsDevelopment())\n{\n    app.UseDeveloperExceptionPage();\n}",
+      "options.EnableDetailedErrors = false;"
+    ],
+    "conditions": [
+      {
+        "pattern": {
+          "pattern": "(?<!!\\s*[\\w.]{0,60})IsDevelopment\\(\\)",
+          "type": "regex",
+          "scopes": [
+            "code"
+          ]
+        },
+        "negate_finding": true,
+        "search_in": "finding-region(-5, 0)"
+      }
+    ]
+  },
+  {
+    "name": "The certificate of the server is not checked",
+    "id": "LEAK112",
+    "description": "The certificate of the server is not checked",
+    "recommendation": "Remove this. To trust a certificate of your own, install it, or compare its fingerprint.",
+    "applies_to": [
+      "csharp",
+      "razor"
+    ],
+    "tags": [
+      "PrePushSecurity.Leak"
+    ],
+    "severity": "important",
+    "confidence": "high",
+    "rule_info": "",
+    "patterns": [
+      {
+        "pattern": "\\bServerCertificate(?:Custom)?ValidationCallback\\s*\\+?=\\s*(?:delegate\\s*(?:\\([^()]*\\)\\s*)?\\{\\s*return\\s+true\\s*;|(?:static\\s+)?(?:\\([^()]*\\)|\\w+)\\s*=>\\s*(?:true\\s*[;,})]|\\{\\s*return\\s+true\\s*;))",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      },
+      {
+        "pattern": "\\bDangerousAcceptAnyServerCertificateValidator\\b",
+        "type": "regex",
+        "scopes": [
+          "code"
+        ],
+        "modifiers": []
+      }
+    ],
+    "must-match": [
+      "handler.ServerCertificateCustomValidationCallback = (_, _, _, _) => true;",
+      "ServerCertificateCustomValidationCallback = (message, cert, chain, errors) =>\n{\n    return true;\n},",
+      "ServicePointManager.ServerCertificateValidationCallback += delegate { return true; };",
+      "x.ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;"
+    ],
+    "must-not-match": [
+      "handler.ServerCertificateCustomValidationCallback = (_, _, _, errors) => errors == SslPolicyErrors.None;",
+      "handler.ServerCertificateCustomValidationCallback = (_, cert, _, _) => trueNames.Contains(cert!.Subject);",
+      "if (app.Environment.IsDevelopment())\n{\n    h.ServerCertificateCustomValidationCallback = (_, _, _, _) => true;\n}"
+    ],
+    "conditions": [
+      {
+        "pattern": {
+          "pattern": "(?<!!\\s*[\\w.]{0,60})IsDevelopment\\(\\)",
+          "type": "regex",
+          "scopes": [
+            "code"
+          ]
+        },
+        "negate_finding": true,
+        "search_in": "finding-region(-5, 0)"
+      }
+    ]
+  }
+]

@@ -1,0 +1,6 @@
+# Bash cannot run scripts with Windows line endings, and core.autocrlf=true would add them on checkout.
+# This file travels with the skill because SkillsPack has no .gitattributes at its root.
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+files/pre-push text eol=lf

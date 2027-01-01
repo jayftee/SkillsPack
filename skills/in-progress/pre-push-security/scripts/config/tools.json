@@ -1,0 +1,144 @@
+{
+  "_comment": "The only place for versions, addresses and checksums. Keep one value per line: run.sh reads this file line by line, because Git Bash has no jq. After changing a pip or npm entry, run lock_requirements.py.",
+  "prerequisites": {
+    "git": {
+      "minimum_version": "2.45.1",
+      "needed_for": "everything",
+      "install": "winget install --id Git.Git"
+    },
+    "dotnet": {
+      "minimum_version": "8.0",
+      "needed_for": "DevSkim and C# projects",
+      "install": "https://dotnet.microsoft.com/download"
+    },
+    "node": {
+      "minimum_version": "24.0",
+      "needed_for": "dep-scan",
+      "install": "winget install --id OpenJS.NodeJS.LTS"
+    }
+  },
+  "environments": {
+    "venv-main": {
+      "lock_file": "requirements-main.txt",
+      "download_bytes": 96738569,
+      "installed_bytes": 407000000
+    },
+    "venv-depscan": {
+      "lock_file": "requirements-depscan.txt",
+      "download_bytes": 10157457,
+      "installed_bytes": 68000000
+    }
+  },
+  "tools": {
+    "python": {
+      "kind": "archive",
+      "version": "3.14.11",
+      "license": "PSF-2.0",
+      "publisher": "Python Software Foundation",
+      "url": "https://api.nuget.org/v3-flatcontainer/python/3.14.11/python.3.14.11.nupkg",
+      "sha256": "8a4fa1ea5416120d30b6488ac4757cd0ccca3f132e3b7da22d696ccad30090ae",
+      "size_bytes": 15875752,
+      "folder": "python",
+      "used_by": "everything",
+      "executable": "tools/python.exe"
+    },
+    "gitleaks": {
+      "kind": "archive",
+      "version": "8.30.1",
+      "license": "MIT",
+      "publisher": "Gitleaks",
+      "url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip",
+      "sha256": "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e",
+      "size_bytes": 8438883,
+      "folder": "bin/gitleaks",
+      "executable": "gitleaks.exe"
+    },
+    "devskim": {
+      "kind": "dotnet-tool",
+      "version": "1.0.103",
+      "license": "MIT",
+      "publisher": "Microsoft",
+      "package": "Microsoft.CST.DevSkim.CLI",
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.cst.devskim.cli/1.0.103/microsoft.cst.devskim.cli.1.0.103.nupkg",
+      "sha256": "ea8c70cca113563919909b64534b6d50f97af4b2941e1ea4bb434db7890a28af",
+      "size_bytes": 58204625,
+      "folder": "bin/devskim",
+      "executable": "devskim.exe"
+    },
+    "cdxgen": {
+      "kind": "npm",
+      "version": "13.12.0",
+      "license": "Apache-2.0",
+      "publisher": "cdxgen",
+      "package": "@cdxgen/cdxgen",
+      "url": "https://registry.npmjs.org/@cdxgen/cdxgen/-/cdxgen-13.12.0.tgz",
+      "optional_packages": "@appthreat/atom @appthreat/atom-windows-amd64 @cdxgen/cdxgen-plugins-bin-windows-amd64",
+      "lock_file": "cdxgen/package-lock.json",
+      "download_bytes": 111412229,
+      "folder": "node",
+      "executable": "node_modules/@cdxgen/cdxgen/bin/cdxgen.js",
+      "used_by": "dep-scan"
+    },
+    "semgrep-rules": {
+      "kind": "git",
+      "version": "58d30412abfcfc47500ad2c6ffd5915741b18916",
+      "forbidden_blob": "a4760db32123f3ac5c54484a25297934ae40ce57",
+      "license": "Semgrep Rules License v1.0",
+      "publisher": "Semgrep",
+      "url": "https://github.com/semgrep/semgrep-rules.git",
+      "folder": "rules/semgrep",
+      "used_by": "semgrep",
+      "size_bytes": 1031105
+    },
+    "ruff": {
+      "kind": "pip",
+      "version": "0.17.8",
+      "license": "MIT",
+      "publisher": "Astral",
+      "package": "ruff",
+      "size_bytes": 10492674,
+      "executable": "Scripts/ruff.exe",
+      "lock_file": "requirements-main.txt"
+    },
+    "bandit": {
+      "kind": "pip",
+      "version": "1.9.4",
+      "license": "Apache-2.0",
+      "publisher": "PyCQA",
+      "package": "bandit",
+      "size_bytes": 134741,
+      "executable": "Scripts/bandit.exe",
+      "lock_file": "requirements-main.txt"
+    },
+    "pip-audit": {
+      "kind": "pip",
+      "version": "2.10.1",
+      "license": "Apache-2.0",
+      "publisher": "PyPA",
+      "package": "pip-audit",
+      "size_bytes": 62023,
+      "executable": "Scripts/pip-audit.exe",
+      "lock_file": "requirements-main.txt"
+    },
+    "semgrep": {
+      "kind": "pip",
+      "version": "1.190.0",
+      "license": "LGPL-2.1-or-later",
+      "publisher": "Semgrep",
+      "package": "semgrep",
+      "size_bytes": 61608681,
+      "executable": "Scripts/semgrep.exe",
+      "lock_file": "requirements-main.txt"
+    },
+    "dep-scan": {
+      "kind": "pip",
+      "version": "7.0.0",
+      "license": "MIT",
+      "publisher": "OWASP",
+      "package": "owasp-depscan",
+      "size_bytes": 1148085,
+      "executable": "Scripts/depscan.exe",
+      "lock_file": "requirements-depscan.txt"
+    }
+  }
+}

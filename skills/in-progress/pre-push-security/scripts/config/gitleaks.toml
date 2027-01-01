@@ -1,0 +1,3 @@
+# Used when a project has no .gitleaks.toml of its own. Naming a file stops Gitleaks from looking for another one.
+[extend]
+useDefault = true
